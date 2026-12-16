@@ -1,0 +1,103 @@
+# Project Time Egg
+
+**Play *Chrono Trigger* (Nintendo DS) as a native Windows program, rebuilt from its ROM on
+your own PC.**
+
+Project Time Egg is a **builder**, not a game. You provide your own legally
+obtained ROM (`.nds`); it translates the game's machine code into Rust, compiles that into a
+normal Windows `.exe`, and leaves the result beside your ROM. Nothing from the game (code,
+pictures, music or text) is part of this repository: the game only exists on the PC of
+whoever supplies it.
+
+This is the same approach as the well-known *Super Mario 64* decompilation and recompilation
+projects: the tools are public, the game is not, and everyone builds from their own copy.
+
+## Which game
+
+- **Made for and tested with:** *Chrono Trigger* for Nintendo DS, **USA release**
+  (English/French).
+- **Other DS games:** the recompiler itself is general (it reads any DS ROM's layout), but
+  only *Chrono Trigger* DS has been played and checked from start to finish. Other games may
+  stop on hardware features they use that this game doesn't. Treat them as experiments.
+- **Other releases** of *Chrono Trigger* DS (Japan, Europe) haven't been tested.
+
+## What you get
+
+- The game running **natively** on Windows: no emulator window, no BIOS files, no plugins.
+- **Preserved edition:** the game exactly as it plays on a DS. Settings change only how it's
+  shown, heard and controlled, never the game itself, and frames are never skipped.
+- Both DS screens side by side, stacked, or one large with the other picture-in-picture;
+  window sizes up to "largest that fits"; sharp or smooth scaling.
+- Keyboard and mouse (the mouse is the touch screen), plus controllers: Xbox, PlayStation 4/5,
+  Switch Pro and others, with a "teach this controller" option for anything unusual.
+- Your saves stay in a normal save file you can back up; there's a saves manager.
+- Light on old PCs: the default settings are the lightest ones, and heavier options (such as
+  the Direct3D 11 renderer) are opt-in.
+- If something goes wrong, a crash/bug report folder with a replay that reproduces the
+  session exactly.
+
+## How it works
+
+A DS has two ARM processors: an **ARM9** that runs the game and an **ARM7** that runs sound,
+touch and other devices. Normally an emulator reads their instructions one at a time while
+the game runs. Project Time Egg does that work ahead of time (**static recompilation**):
+
+1. **Checking your ROM:** reads the ROM's layout (main program, its overlays and
+   compressed sections) and confirms it's a DS ROM.
+2. **Playing the intro to record code:** runs the opening once, unseen, to find code that
+   only appears in memory while the game runs (including the ARM7's).
+3. **Studying the code:** finds every function and branch target (about 670,000
+   instructions).
+4. **Writing it out as Rust:** turns each instruction into equivalent Rust, split into
+   crates of a few MB each.
+5. **Compiling for this PC:** builds those crates with your own Rust compiler, optimised.
+6. **Finishing and backing up:** checks the result and makes the `.exe`.
+
+The built program pairs that translated code with a runtime that stands in for the rest of
+the DS hardware: 2D graphics, sound, timers, DMA, the cartridge and the second processor.
+Anything the recompiler couldn't see ahead of time falls back to an interpreter that shares
+the same instruction code. Time is counted deterministically, so a recompiled run and an
+interpreted run of the same input end in **byte-identical** states: that is the main test.
+The game's pictures, music and text are read from your ROM each time it starts.
+
+More detail: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## Building your game
+
+You need Windows 10 (1607) or later, a sound device, and about 25 minutes the first time.
+
+1. Install [Rust](https://rustup.rs/) and the
+   [C++ build tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+   ("Desktop development with C++").
+2. Provide your own legally obtained *Chrono Trigger* DS ROM (`.nds`).
+3. Build the builder: `cargo build --release`
+4. Run `target\release\nds-recomp.exe` (double-click). Choose your ROM, check that everything
+   needed is ticked, and press **Build**. Progress bars show each step; a full build takes
+   about 25 minutes on a recent 4-core PC (there's an option to leave half the CPU free).
+5. Double-click the finished `.exe` beside your ROM.
+
+**Minimum PC to play:** about a 2012 dual-core processor. See
+[docs/PLAYING.md](docs/PLAYING.md) for controls, saves and settings.
+
+## The rules it keeps
+
+- **Provide your own legally obtained copy of the game** (its ROM, `.nds`). This project
+  contains no game code, graphics, music or text, and none will be shared here. Requests for
+  ROMs or built games will be closed.
+- **Built games stay with you.** A built program contains translated game code: never share
+  it. Share this builder instead.
+- **Offline and private:** building downloads nothing unless you allow it (for missing Rust
+  crates), and nothing leaves your PC.
+
+## Legal
+
+Project Time Egg is an independent, non-commercial project. It is not affiliated with,
+endorsed by or sponsored by Nintendo or Square Enix. *Chrono Trigger* is a trademark of
+Square Enix; Nintendo DS is a trademark of Nintendo. The game names here only say which game
+the builder works with. This repository contains no copyrighted game material.
+
+Made by ANP (A. Poulos), with Claude (Anthropic): an AI-assisted recompilation project.
+
+## Licence
+
+The builder's code: MIT or Apache-2.0, at your option (`LICENSE-MIT`, `LICENSE-APACHE`).

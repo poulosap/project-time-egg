@@ -1,0 +1,30 @@
+[package]
+name = "nds-recomp"
+version = "0.1.0"
+edition = "2024"
+description = "Static recompiler for Nintendo DS ROMs"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+members = ["core"]
+
+[dependencies]
+nds-core = { path = "core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+png = "0.18"
+winit = "0.30"
+
+[target.'cfg(windows)'.dependencies]
+# Windows.Gaming.Input (part of Windows 10+): PlayStation, Switch Pro and other controllers.
+# Direct3D 11 / DXGI: the optional renderer for 4K and large screens.
+windows = { version = "0.58", features = ["Gaming_Input", "Foundation_Collections", "Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
+windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Media", "Win32_Media_Audio", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input", "Win32_UI_Input_XboxController", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_HiDpi", "Win32_UI_Controls", "Win32_System_LibraryLoader", "Win32_Storage_Xps", "Win32_System_Console", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_Memory", "Win32_Storage_FileSystem", "Win32_Security", "Win32_System_SystemInformation", "Win32_System_Registry", "Win32_UI_Controls_Dialogs", "Win32_System_JobObjects", "Win32_System_Diagnostics_ToolHelp"] }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[profile.release]
+debug = 1
